@@ -1,0 +1,65 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: todo-api-gateway
+  cloud:
+    gateway:
+      routes:
+        # the PATH decides which requests become a GET.
+        # The client sends an encrypted POST to these paths; after decryption the
+        # JSON fields become query parameters, e.g.
+        #   POST /api/v1/todos/due  {"page":0,"size":20}  ->  GET /api/v1/todos/due?page=0&size=20
+        # Add a path here for every todo app GET endpoint.
+        - id: todo-get-requests
+          uri: ${todo.service.uri}
+          order: 0
+          predicates:
+            - Path=/api/v1/todos/today,/api/v1/todos/due,/api/v1/todos/category/**
+            - Method=POST
+          filters:
+            - HttpMethodTransformationGetFilter
+
+        # Others.
+        - id: todo-api
+          uri: ${todo.service.uri}
+          order: 1
+          predicates:
+            - Path=/api/v1/**
+
+todo:
+  service:
+    uri: ${TODO_SERVICE_URI:lb://spring-security-asymmetric-encryption}
+
+crypto:
+  # false = the gateway only routes (no decryption/encryption). Use it for the
+  # "gateway without encryption" comparison run:  CRYPTO_ENABLED=false
+  enabled: ${CRYPTO_ENABLED:true}
+  routes:
+    whitelist:
+      # Paths that are NOT encrypted.
+      regex: '^/actuator(/.*)?$'
+  rsa:
+    # Base64 PKCS#8 RSA-2048 private key. The matching public key is in jmeter/gateway-public-key.txt
+    private-key: ${CRYPTO_RSA_PRIVATE_KEY:MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQC0d+g1M/4ww7UF0DWly3Ap9i3qVeL47YMERxO+LzGHtDn2mPgFMVVKxvd5IVrKBTI45keWKmdNnBcrGDhoJMbgO4Xv1AICR2Du9FQc1fvbZQAiVfI40MJcDZf2nTtgZ5wcutzTHLQCAD8lg8TauNHjeWYzYw/COahvDCDePl9JYVCldei8KurogOfGbq8JHDHF+eOzt6hYwHX6uaifiXNSUpy1KemcsNz4iVU/45l6LXtfGrdkzUJrJxfbmfQ39l+zdhAH441WWW1kGvsyOKA+7iQpUzL6RmsIO1fckUi9SX9BsD8oK5se+xBIvPAaEANta4F79/xapaSS8K1zQ2NhAgMBAAECggEADESzgzxl3RxM19iT8RGvrhaXf/z3OVtyIu4PDEiKijJpF1fGUpoMNZFpnPE0yhOI2r/i4XVAARFprMsQeJn5cCBzxj5IJa4DC7ON7UjpvnwzAmKL3Stp7xaYfFIriW35uaVFYk+q+BDauhrnXMQgNqHX3gnvthEz31q4eEtOsH8BHdOh0HTqSWDtNKDbg9+qXqT8+GJ/+RfE3JWOo2V/SfIK7xceYwx0rpH47SY/ZfaCq0LMLXtA1qCpXwY9x3aa7VzzJirlk2YUUiLVly+nfPF7lZaoErBSIuPUYuxuRh86SQYxkHTHAXXK9ktt/bFI1gqb/N3wy2OLYpkv5cO8PQKBgQDejvLW4RfbHhmFzn7C2tHWFe9r+jads+T5uEZn5O4LIzffLhIiUx/P76Gcph7BHWB1LM7yUUQgTQVJtnmN1lwdBoOGeg2MR6ZuJdY9FgKQkT5G/W9pxh7Sulxx0hTLO34EpbwGW9eSmTZjznKDqbcJoc2u/ct2v6SfFXRfwpf2TQKBgQDPlebMYZNp/IaUK9lVGrqt1owmI2e1sq1RkzNx3DL9r0PU1acHPtSgFqwijOqjDlRoTwcuHLCw0BYra8+Ff6WHag5rUrxDJgTokBGXBYsbWgbFZKWPwJf/UYHMCjz8O5BbjUJ9+MS+bZ4mrSY4t7KKVRfoyfB+zmWpaoxZeOWTZQKBgFcsWsX76OI0yf51QYWFPEfE08DRgu8GdZuyqDEtpGfMZagPXZ8APCewTvcSwl0V6qA66txTJIIaaQXUaYw6+F2OHZpg2EmoDvJ58459vodtvJ0Fy8v8hDo6MNeMWAS6ysN7P0imVKvhQ0KYrJYRtdYaAHyYgEeFDTAasTiI+gjJAoGAA6os0ezjElrv8Uu44YTASPNhtAap/Q4zex4zKU5u5AWlF+vRsBIO5Oihj1aXidtl6BWFFe5RvD1gNtIHbt7rCDH6ITDru+++5HAur1DcvNXhCrkVJy2KQWqp9PU1UGqoyMT8qIasyoPa5+nko9myYDjSXDy8bzCroMsNwUKeIvUCgYAa0ku3YRw2bxDFv908l2m2vlSxQYPvvgDkcn0tVLXrkqhn1VYabywvDEXN2zvzEDL+xzOPcmttsQDfWTpeY1xcmmwou8bpUURFjHwstTH6TeMzgNbeFQOCk76MRTWcYdSIb2eB0Y7mTq4qBd9hCgl/3z5W43zTd3eyvZw7NsRKdA==}
+    # true = parse the private key on every request(like banking-api-gateway does).
+    reload-private-key-per-request: ${CRYPTO_RELOAD_KEY:true}
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,gateway
+  endpoint:
+    gateway:
+      enabled: true

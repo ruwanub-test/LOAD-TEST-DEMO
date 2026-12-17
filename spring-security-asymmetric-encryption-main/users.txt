@@ -1,0 +1,45 @@
+{
+  "firstName": "Ali",
+  "lastName": "Bouali",
+  "email": "ali.bouali@example.com",
+  "phoneNumber": "+4912389765634",
+  "password": "AliPass123!",
+  "confirmPassword": "AliPass123!"
+}
+
+
+{
+  "firstName": "John",
+  "lastName": "Smith",
+  "email": "john.smith@example.com",
+  "phoneNumber": "+14155552671",
+  "password": "JohnSecure123@",
+  "confirmPassword": "JohnSecure123@"
+}
+
+{
+  "firstName": "Sarah",
+  "lastName": "Williams",
+  "email": "sarah.williams@example.com",
+  "phoneNumber": "+447911123456",
+  "password": "SarahPass456#",
+  "confirmPassword": "SarahPass456#"
+}
+
+{
+  "firstName": "Kamal",
+  "lastName": "Perera",
+  "email": "kamal.perera@example.com",
+  "phoneNumber": "+94771234567",
+  "password": "KamalPass789!",
+  "confirmPassword": "KamalPass789!"
+}
+
+{
+  "firstName": "Nimal",
+  "lastName": "Fernando",
+  "email": "nimal.fernando@example.com",
+  "phoneNumber": "+94761234567",
+  "password": "NimalSecure123$",
+  "confirmPassword": "NimalSecure123$"
+}
