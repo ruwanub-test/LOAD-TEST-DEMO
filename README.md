@@ -59,5 +59,7 @@ You can perform load testing with different configurations, including:
 - Ramp-up period.
 - Test duration.
 
+  ![JMeter Load Test Configuration](images/config-load-test.png)
+
 Execute the test plan to evaluate the performance of the Spring Boot microservices architecture, including the encryption and decryption overhead introduced by the API Gateway.
 
